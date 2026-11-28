@@ -21,16 +21,7 @@ function [t,y,nfev] = integrer_edo(f,a,b,y0,N,methode)
     y(k+1) = yk + h*(k1+k2)/2;
 
     nfev = nfev + 2;
-// Heun
-k1 = f(tk,yk);
 
-predicteur = yk + h*k1;
-
-k2 = f(tk+h,predicteur);
-
-y(k+1) = yk + h*(k1+k2)/2;
-
-nfev = nfev + 2;
        case "rk4" then
     k1 = f(tk,yk);
 
@@ -41,17 +32,6 @@ nfev = nfev + 2;
     k4 = f(tk+h,yk+h*k3);
 
     y(k+1) = yk + h*(k1+2*k2+2*k3+k4)/6;
-
-    nfev = nfev + 4;
-k1 = f(tk,yk);
-
-k2 = f(tk+h/2, yk+h*k1/2);
-
-k3 = f(tk+h/2, yk+h*k2/2);
-
-k4 = f(tk+h, yk+h*k3);
-
-y(k+1) = yk + h*(k1 + 2*k2 + 2*k3 + k4)/6;
 
 nfev = nfev + 4;
         else

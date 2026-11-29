@@ -10,7 +10,17 @@ endfunction
 [t,y,c]=integrer_edo(f_test,0,1,2,10,"euler");
 if max(abs(y-(2+t)))>1d-12 then error("Test constant echoue"); end
 mprintf("Test constant Euler : OK, cout=%d\n",c);
-
+meth_ctrl = ["euler","heun","rk4"]; coef_cout = [1 2 4];
+for i = 1:3
+[tl, yl, cl] = integrer_edo(f_test, 0, 1, 2, 10, meth_ctrl(i));
+if tl(1)<>0 | abs(tl($)-1)>1d-12 then error("t0/tN incorrects : " + 
+meth_ctrl(i)); end
+if size(tl,"*")<>11 then error("Longueur N+1 incorrecte : " + 
+meth_ctrl(i)); end
+if cl<>coef_cout(i)*10 then error("Cout incorrect : " + meth_ctrl(i)); 
+end
+end
+mprintf("Controles Q2 (t0, tN, longueur, couts) : OK\n");
 function z=f_decay(t,y)
     z=-15*y;
 endfunction
@@ -25,7 +35,7 @@ for m=1:size(methodes,"*")
     for j=1:size(Ns,"*")
         [t,y,c]=integrer_edo(f_decay,0,1,1,Ns(j),methodes(m));
         // TODO A : remplacer %nan par l'erreur maximale aux noeuds.
-        E(j)=%nan;
+       E(j) = max(abs(y - exp(-15 * t)));
         cout(j)=c;
     end
     for j=1:size(Ns,"*")

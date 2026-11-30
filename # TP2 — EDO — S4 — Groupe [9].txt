@@ -1,0 +1,86 @@
+# TP2 — EDO — S4 — Groupe [numéro à compléter]
+
+## Groupe et contributions
+
+| Membre | Identifiant GitHub | Contributions concrètes |
+|---|---|---|
+| OUMAR Sidick Ibrahim | `oumarsidickibrahim0-prog | Script principal `TP_02_Application_Etudiant.sce` |
+| FAYE Aïcha Mbenda | 123faye-aicha | `TP_02_Outils_EDO.sci` : partie Heun ; contrôles Q1–Q2 (dont test dépendant du temps) |
+| OUEDRAOGO K. Laure Sylviane | ouedraogoklauresylviane-maker | `TP_02_Outils_EDO.sci` : partie RK4 ; vérification du travail de OUMAR Sidick Ibrahim |
+
+## Objectif
+
+Comparer les schémas numériques explicites d'Euler(ordre 1), de Heun (ordre 2) et de Runge-Kutta classique à quatre étapes RK4(ordre 4) en termes de précision, d'ordre observé, de stabilité linéaire et de coût d'évaluation, afin de sélectionner une méthode et un pas de temps adaptés à la simulation thermique déun équipement.
+
+## Dépôt
+
+- Lien du dépôt : https://github.com/ouedraogoklauresylviane-maker/TP2-M-thode-Numeriques2-
+- Accès : dépôt privé partagé avec l'enseignant (`leyebabacar2017-svg`).
+- Remise : le rapport PDF déposé sur Moodle indique l'URL exacte du commit final correspondant à l'archive ZIP :
+
+## Environnement et relance
+
+- Version Scilab utilisée : Scilab 2025.1.0
+  1. Placer `TP_02_Outils_EDO.sci` et `TP_02_Application_Etudiant.sce` à la racine d'un même dossier propre.
+  2. Ouvrir ce dossier dans Scilab, puis exécuter dans la console :
+
+```scilab
+exec("TP_02_Application_Etudiant.sce", -1);
+```
+
+- Le script travaille dans son propre dossier (`chdir`) et y écrit toutes ses sorties. Taper `pwd()` pour confirmer l'emplacement.
+- Aucune dépendance ni fichier supplémentaire en dehors des deux scripts.
+- Sorties produites : 3 CSV (`TP2_methodes.csv`, `TP2_convergence.csv`, `TP2_resultats_complets.csv`) et 4 PNG
+  (`fig1_convergence.png`, `fig2_stabilite.png`, `fig3_thermique.png`, `fig4_sensibilite_H.png`).
+- `methode_id` : 1 = euler, 2 = heun, 3 = rk4.
+
+## Vérifications effectuées
+
+- **Q1** (`y' = -2y`, `y(0) = 1`, `h = 0,1`, valeur exacte `exp(-0,2) = 0,818730753078`) :
+  Euler donne `0,8` (coût 1), Heun donne `0,82` (coût 2), RK4 donne `0,818733333333` (coût 4).
+  Les trois valeurs coïncident avec les valeurs attendues à moins de `1e-12`.
+- **Q2, test constant** (`y' = 1`, `y(0) = 2` sur `[0, 1]`, `N = 10`, solution `2 + t`) : erreur inférieure à `1e-12`,
+  maillage de 11 points de `t = 0` à `t = 1`, coûts exacts de 10, 20 et 40 évaluations.
+- **Q2, test dépendant du temps** (`y' = t`, `y(0) = 0`, `h = 0,2`) : Euler donne `0`, Heun et RK4 donnent `0,02`.
+  Il confirme que `f` est évaluée aux bons temps intermédiaires (`t_n`, `t_n + h/2`, `t_n + h`).
+- **Valeurs NaN légitimes** : la dernière ligne de chaque méthode (`N = 160`) n'a pas d'ordre `p_vers_ligne_suivante`
+  faute de maillage suivant, d'où `NaN` dans le CSV. Le diagnostic de stabilité (`stabilite_code`, `ordre_interpretable`)
+  marque aussi comme non interprétables les lignes instables (`N = 5`, `z = -3`, module de R supérieur à 1 pour les
+  trois méthodes) : leur ordre apparent est artificiel. Aucun `NaN` ne subsiste dans `Emax`.
+
+## Fichiers et résultats
+
+- `TP_02_Outils_EDO.sci` : fonction `integrer_edo` (schémas d'Euler, Heun et RK4, avec comptage des évaluations) et fonction `ordre_edo`.
+- `TP_02_Application_Etudiant.sce` : script principal (contrôles Q1–Q2, convergence et coût égal Q3–Q5, stabilité Q6–Q7,
+  simulation thermique Q8–Q10, exports).
+- `TP2_methodes.csv` : résultats par méthode (contrôles Q1–Q2).
+- `TP2_convergence.csv` : `N`, `h`, `Emax`, `nfev`, ordre observé, diagnostic de stabilité et d'interprétabilité.
+- `TP2_resultats_complets.csv` : tableau complet avec `z`, module de R, `stabilite_code` (-1 instable, 1 stable)
+  et `ordre_interpretable` (0 ou 1).
+- `fig1_convergence.png` : convergence de `Emax` en fonction de `h` (échelle log-log).
+- `fig2_stabilite.png` : trajectoires pour `h = 0,2` (`z = -3`) illustrant l'instabilité des trois méthodes.
+- `fig3_thermique.png` : échauffement `theta(t)` pour `h = 250 s` (`N = 4`, `z = -2,5`).
+- `fig4_sensibilite_H.png` : courbes pour `H = 8, 10, 12 W/K`.
+
+## Synthèse et limites
+
+- **Comparaison et choix thermique** : à budget égal (400 évaluations de `f` sur `y' = -15y`), RK4 (`N = 100`,
+  `Emax = 1,756903e-06`) est environ 208 fois plus précis que Heun (`N = 200`, `Emax = 3,649281e-04`) et environ
+  3988 fois plus précis qu'Euler (`N = 400`, `Emax = 7,007033e-03`). Pour le modèle thermique (`Cth = 1000 J/K`,
+  `H = 10 W/K`, `P = 100 W`, `theta_inf = 30 °C`, `tau = 100 s`), RK4 avec `N = 10` (`h = 100 s`, `z = -1`,
+  `Emax = 0,0712 °C`, 40 évaluations) respecte le critère de 0,1 °C au moindre coût. Euler et Heun à `h = 250 s`
+  (`N = 4`, `z = -2,5`) divergent.
+- **Limites du modèle** : une variation de ±2 W/K sur `H` donne un écart physique maximal de `2,4963 °C` (pour `H = 8 W/K`)
+  et `1,6663 °C` (pour `H = 12 W/K`) aux temps `0, 100, 500, 1000 s`, soit environ 35 fois l'erreur numérique de RK4.
+  Réduire `h` ne corrige pas une incertitude sur les paramètres physiques (`H`, `P`, `theta_a` supposés constants)
+  ni l'hypothèse de température uniforme.
+- Voir le rapport PDF (3 pages maximum) déposé sur Moodle pour l'analyse complète et les tableaux détaillés.
+
+## Sources et aides
+
+- Sujet et squelettes de code fournis par Dr Babacar LEYE (Institut 2iE) : méthode d'Euler, README et modèle de rapport.
+- Ajouts du groupe : Heun et RK4 (`TP_02_Outils_EDO.sci`), contrôles Q1–Q2, complétion de `TP_02_Application_Etudiant.sce`
+  (convergence, stabilité, thermique, sensibilité, exports CSV/PNG), rapport et README.
+- Documentation officielle Scilab : https://help.scilab.org
+- Aide d'une assistant IA (claude) pour la structuration du dépôt GitHub, la vérification de la syntaxe Scilab et la
+  mise en forme du README et du rapport, après validation des formules et des tests numériques par les membres du groupe.
